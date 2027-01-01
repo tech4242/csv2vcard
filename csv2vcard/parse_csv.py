@@ -68,7 +68,11 @@ def find_csv_files(source: str | Path) -> list[Path]:
         return [source_path]
 
     if source_path.is_dir():
-        csv_files = sorted(source_path.glob("*.csv"))
+        csv_files = sorted(
+            path
+            for path in source_path.iterdir()
+            if path.suffix.lower() == ".csv" and path.is_file()
+        )
         if not csv_files:
             raise ValueError(f"No CSV files found in directory: {source_path}")
         logger.info(f"Found {len(csv_files)} CSV files in {source_path}")
