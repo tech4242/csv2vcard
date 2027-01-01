@@ -117,7 +117,7 @@ def _iter_contact_dicts(
         # Strict mode fails on undecodable bytes instead of silently replacing them
         errors = "strict" if strict else "replace"
         with open(filepath, encoding=encoding, newline="", errors=errors) as f:
-            reader = csv.reader(f, delimiter=csv_delimiter)
+            reader = csv.reader(f, delimiter=csv_delimiter, strict=strict)
 
             try:
                 header = next(reader)

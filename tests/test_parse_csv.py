@@ -53,6 +53,19 @@ class TestParseCSV:
         with pytest.raises(ValidationError, match="not found"):
             parse_csv(temp_dir / "nonexistent.csv", strict=True)
 
+    def test_strict_rejects_unterminated_quote(self, temp_dir: Path) -> None:
+        path = temp_dir / "quoted.csv"
+        path.write_text('last_name,first_name\nSmith,"Alex', encoding="utf-8")
+
+        with pytest.raises(ParseError, match="Failed to parse CSV"):
+            parse_csv(path, strict=True)
+        assert parse_csv(path)[0]["first_name"] == "Alex"
+
+    def test_strict_accepts_quoted_delimiters(self, temp_dir: Path) -> None:
+        path = temp_dir / "comma.csv"
+        path.write_text('last_name,first_name\n"Smith, Jr.",Alex\n', encoding="utf-8")
+        assert parse_csv(path, strict=True)[0]["last_name"] == "Smith, Jr."
+
     def test_parse_empty_csv(self, empty_csv: Path) -> None:
         """Test parsing an empty CSV file."""
         contacts = parse_csv(empty_csv)
